@@ -1,0 +1,20 @@
+schema_version: 1
+
+name: earthquake_analytics
+
+comment: >
+  Daily USGS earthquake analytics including event counts,
+  magnitude statistics, depth statistics, significant earthquakes,
+  major earthquakes and tsunami event counts.
+
+source:
+  kind: table
+  name: earthquakes
+  layer: silver
+
+transform:
+  - function: usgs.daily_earthquake_analytics
+
+target:
+  kind: materialized_view
+

@@ -1,0 +1,96 @@
+
+resources:
+  jobs:
+    usgs_ingestion:
+      name: usgs_ingestion
+
+      parameters:
+        - name: ingestion_mode
+          default: incremental
+
+        - name: lookback_days
+          default: "2"
+
+        - name: full_load_days
+          default: "365"
+
+        - name: backfill_starttime
+          default: ""
+
+        - name: backfill_endtime
+          default: ""
+
+        - name: volume_path
+          default: /Volumes/usgs_dev/bronze/usgs_landing
+
+        - name: catalog
+          default: usgs_dev
+
+        - name: bronze_schema
+          default: bronze
+
+        - name: silver_schema
+          default: silver
+
+        - name: gold_schema
+          default: gold
+
+      environments:
+        - environment_key: usgs_python
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ${var.datalab_wheel}
+              - ${var.usgs_project_wheel}
+
+      tasks:
+        # Task 1: Extract USGS data into the Unity Catalog Volume.
+        - task_key: extract_usgs_data
+          environment_key: usgs_python
+          spark_python_task:
+            python_file: ../../src/usgs_etl/ingestion/extract.py
+            parameters:
+              - "--mode"
+              - "{{job.parameters.ingestion_mode}}"
+              - "--lookback-days"
+              - "{{job.parameters.lookback_days}}"
+              - "--full-load-days"
+              - "{{job.parameters.full_load_days}}"
+              - "--starttime"
+              - "{{job.parameters.backfill_starttime}}"
+              - "--endtime"
+              - "{{job.parameters.backfill_endtime}}"
+              - "--volume-path"
+              - "{{job.parameters.volume_path}}"
+
+        # Task 2: Run Bronze -> Silver -> Gold.
+        - task_key: run_medallion_pipeline
+          depends_on:
+            - task_key: extract_usgs_data
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.usgs_medallion.id}
+            full_refresh: false
+
+        # Task 3: Reconcile source, Silver and Gold counts.
+        - task_key: reconcile_data
+          depends_on:
+            - task_key: run_medallion_pipeline
+          environment_key: usgs_python
+          spark_python_task:
+            python_file: ../../src/usgs_etl/ingestion/reconcile.py
+            parameters:
+              - "--volume-path"
+              - "{{job.parameters.volume_path}}"
+              - "--catalog"
+              - "{{job.parameters.catalog}}"
+              - "--bronze-schema"
+              - "{{job.parameters.bronze_schema}}"
+              - "--silver-schema"
+              - "{{job.parameters.silver_schema}}"
+              - "--gold-schema"
+              - "{{job.parameters.gold_schema}}"
+
+      max_concurrent_runs: 1
+
+      queue:
+        enabled: true

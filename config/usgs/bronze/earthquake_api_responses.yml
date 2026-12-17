@@ -1,0 +1,22 @@
+
+schema_version: 1
+
+name: earthquake_api_responses
+
+comment: >
+  Raw USGS Earthquake API GeoJSON FeatureCollection responses.
+  Ingested incrementally from the Unity Catalog Volume using Auto Loader.
+  Original event properties and geometry are preserved for downstream
+  transformations and reprocessing.
+
+source:
+  kind: cloud_files
+  path_conf: datalab.usgs_raw_path
+  format: json
+  options:
+    cloudFiles.inferColumnTypes: "true"
+    cloudFiles.schemaEvolutionMode: addNewColumns
+  add_lineage: true
+
+target:
+  kind: streaming_table

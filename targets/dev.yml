@@ -1,0 +1,17 @@
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+    workspace:
+      host: https://dbc-3dbc6725-74ee.cloud.databricks.com
+
+    variables:
+      catalog: usgs_dev
+      bronze_schema: bronze
+      silver_schema: silver
+      gold_schema: gold
+
+      usgs_volume_path: /Volumes/usgs_dev/bronze/usgs_landing
+      usgs_raw_path: /Volumes/usgs_dev/bronze/usgs_landing/raw/usgs/earthquakes

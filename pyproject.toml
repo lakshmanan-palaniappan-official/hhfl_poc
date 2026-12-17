@@ -1,0 +1,48 @@
+
+[project]
+name = "usgs-datalab-poc"
+version = "0.1.0"
+description = "USGS Earthquake API ingestion POC using Datalab framework"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "requests>=2.32,<3",
+    "pandas>=2.2,<3",
+]
+
+[dependency-groups]
+dev = [
+    "datalab>=1.0.0",
+    "pyspark>=4.1.0,<4.3",
+    "pytest>=8.4",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/usgs_etl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "scripts/tests"]
+addopts = "-ra --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["scripts/drawio_kit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["datalab", "usgs_etl"]
+
+[tool.uv]
+managed = true
+package = true
+
+[tool.uv.sources]
+datalab = { git = "https://github.com/dediggibyte/datalab-framework.git", tag = "v1.0.0" }

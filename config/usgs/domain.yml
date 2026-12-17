@@ -1,0 +1,24 @@
+schema_version: 1
+domain: usgs
+
+imports:
+  - usgs_etl.transformations.earthquakes
+
+catalog_conf: datalab.catalog
+
+layers:
+  bronze:
+    schema_conf: datalab.bronze_schema
+    table_properties:
+      datalab.layer: bronze
+
+  silver:
+    schema_conf: datalab.silver_schema
+    table_properties:
+      datalab.layer: silver
+
+  gold:
+    schema_conf: datalab.gold_schema
+    table_properties:
+      datalab.layer: gold
+

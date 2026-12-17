@@ -1,0 +1,26 @@
+
+bundle:
+  name: usgs_earthquake_poc
+
+include:
+  - variables/*.yml
+  - targets/dev.yml
+  - resources/**/*.yml
+
+sync:
+  include:
+    - config/**
+    - src/**
+    - pyproject.toml
+    - uv.lock
+
+  exclude:
+    - tests/**
+    - docs/**
+    - .venv/**
+    - .git/**
+    - __pycache__/**
+    - .pytest_cache/**
+    - .ruff_cache/**
+    - dist/**
+    - "*.pyc"

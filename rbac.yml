@@ -1,0 +1,16 @@
+
+# Databricks resource-level access control.
+# Add the appropriate workspace groups and service principals.
+
+resources:
+  jobs:
+    usgs_ingestion:
+      permissions:
+        - level: CAN_MANAGE_RUN
+          group_name: YOUR_DEVELOPER_GROUP
+
+  pipelines:
+    usgs_medallion:
+      permissions:
+        - level: CAN_MANAGE
+          group_name: YOUR_DEVELOPER_GROUP

@@ -1,0 +1,102 @@
+
+schema_version: 1
+
+name: earthquakes
+
+comment: >
+  Validated current-state USGS earthquake records. GeoJSON features are
+  flattened and standardized, checked with DQX, and maintained using
+  SCD Type 1 CDC. Invalid records are written to the quarantine table.
+
+source:
+  kind: table
+  name: earthquake_api_responses
+  layer: bronze
+  as_stream: true
+
+transform:
+  - function: usgs.flatten_geojson_features
+
+quality:
+  checks:
+    - name: event_id_required
+      criticality: error
+      check:
+        function: is_not_null
+        arguments:
+          column: event_id
+
+    - name: updated_at_required
+      criticality: error
+      check:
+        function: is_not_null
+        arguments:
+          column: updated_at
+
+    - name: event_time_required
+      criticality: error
+      filter: is_deleted = false
+      check:
+        function: is_not_null
+        arguments:
+          column: event_time
+
+    - name: longitude_required
+      criticality: error
+      filter: is_deleted = false
+      check:
+        function: is_not_null
+        arguments:
+          column: longitude
+
+    - name: latitude_required
+      criticality: error
+      filter: is_deleted = false
+      check:
+        function: is_not_null
+        arguments:
+          column: latitude
+
+    - name: longitude_valid
+      criticality: error
+      filter: is_deleted = false
+      check:
+        function: is_in_range
+        arguments:
+          column: longitude
+          min_limit: -180
+          max_limit: 180
+
+    - name: latitude_valid
+      criticality: error
+      filter: is_deleted = false
+      check:
+        function: is_in_range
+        arguments:
+          column: latitude
+          min_limit: -90
+          max_limit: 90
+
+    - name: magnitude_available
+      criticality: warn
+      filter: is_deleted = false
+      check:
+        function: is_not_null
+        arguments:
+          column: magnitude
+
+  quarantine:
+    enabled: true
+    name: earthquakes_quarantine
+    include_warnings: false
+
+target:
+  kind: streaming_table
+  cdc:
+    keys:
+      - event_id
+    sequence_by:
+      - updated_at
+      - ingest_timestamp
+    scd_type: 1
+    apply_as_deletes: is_deleted = true

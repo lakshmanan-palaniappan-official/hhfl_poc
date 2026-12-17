@@ -1,0 +1,38 @@
+
+# USGS Lakeflow Spark Declarative Pipeline
+# Bronze -> Silver -> Gold using Datalab framework v1.0.0.
+
+resources:
+  pipelines:
+    usgs_medallion:
+      name: usgs_medallion
+
+      catalog: ${var.catalog}
+      schema: ${var.silver_schema}
+
+      serverless: true
+      channel: CURRENT
+
+      root_path: ../../src
+
+      libraries:
+        - glob:
+            include: ../../src/usgs_etl/transformations/**
+
+      environment:
+        environment_version: "4"
+        dependencies:
+          - ${var.datalab_wheel}
+          - ${var.usgs_project_wheel}
+
+      configuration:
+        datalab.profile: databricks
+        datalab.env: ${bundle.target}
+
+        datalab.catalog: ${var.catalog}
+        datalab.bronze_schema: ${var.bronze_schema}
+        datalab.silver_schema: ${var.silver_schema}
+        datalab.gold_schema: ${var.gold_schema}
+
+        datalab.usgs_raw_path: ${var.usgs_raw_path}
+        datalab.config_dir: ${workspace.file_path}/config/usgs

@@ -1,0 +1,37 @@
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for the USGS environment.
+    default: usgs_dev
+
+  bronze_schema:
+    description: Schema for raw USGS API responses.
+    default: bronze
+
+  silver_schema:
+    description: Schema for validated earthquake records.
+    default: silver
+
+  gold_schema:
+    description: Schema for earthquake analytics.
+    default: gold
+
+  usgs_volume_path:
+    description: Root path of the Unity Catalog managed landing volume.
+    default: /Volumes/usgs_dev/bronze/usgs_landing
+
+  usgs_raw_path:
+    description: Auto Loader input directory containing raw USGS GeoJSON files.
+    default: /Volumes/usgs_dev/bronze/usgs_landing/raw/usgs/earthquakes
+
+  datalab_version:
+    description: Pinned Datalab framework version.
+    default: "1.0.0"
+
+  datalab_wheel:
+    description: Datalab framework wheel stored in the Unity Catalog Volume.
+    default: /Volumes/usgs_dev/framework/wheels/datalab-1.0.0-py3-none-any.whl
+
+  usgs_project_wheel:
+    description: USGS project wheel stored in the Unity Catalog Volume.
+    default: /Volumes/usgs_dev/framework/wheels/usgs_datalab_poc-0.1.0-py3-none-any.whl
